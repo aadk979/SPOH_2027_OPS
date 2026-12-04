@@ -2,6 +2,8 @@ import { Route, Routes } from 'react-router';
 import { LoginPage } from './features/auth/LoginPage';
 import { BreaksPage } from './features/breaks/BreaksPage';
 import { CountPage } from './features/counting/CountPage';
+import { DashboardPage } from './features/dashboard/DashboardPage';
+import { GiftsPage } from './features/gifts/GiftsPage';
 import { DeploymentPage } from './features/deployment/DeploymentPage';
 import { MyDutyPage } from './features/duty/MyDutyPage';
 import { PeoplePage } from './features/people/PeoplePage';
@@ -28,7 +30,7 @@ export function App() {
         <Route index element={<HomeRedirect />} />
         <Route path="duty" element={<MyDutyPage />} />
         <Route path="count" element={<CountPage />} />
-        <Route path="gifts" element={<ComingSoonPage title="Gifts" slice="S5" />} />
+        <Route path="gifts" element={<GiftsPage />} />
         <Route path="more" element={<MorePage />} />
         <Route
           path="team"
@@ -50,7 +52,7 @@ export function App() {
           path="dashboard"
           element={
             <RequireTier tier="admin">
-              <ComingSoonPage title="Dashboard" slice="S5" />
+              <DashboardPage />
             </RequireTier>
           }
         />

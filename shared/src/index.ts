@@ -16,3 +16,5 @@ export * from './contracts/deployment.js';
 export * from './contracts/duty.js';
 export * from './contracts/notifications.js';
 export * from './contracts/breaks.js';
+export * from './contracts/gifts.js';
+export * from './contracts/dashboard.js';

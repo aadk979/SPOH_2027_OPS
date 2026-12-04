@@ -1,4 +1,13 @@
-import { bigserial, index, integer, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import {
+  bigserial,
+  index,
+  integer,
+  pgTable,
+  text,
+  timestamp,
+  uuid,
+  type AnyPgColumn,
+} from 'drizzle-orm/pg-core';
 import { giftMovementKindEnum } from './enums.js';
 import { station } from './event.js';
 import { person } from './people.js';
@@ -25,6 +34,10 @@ export const giftMovement = pgTable(
     id: bigserial('id', { mode: 'number' }).primaryKey(),
     /** Set for redeems so retries never double-redeem. */
     clientId: uuid('client_id').unique(),
+    /** A compensating entry leaves the redemption and its retry key in the ledger. */
+    reversesClientId: uuid('reverses_client_id')
+      .unique()
+      .references((): AnyPgColumn => giftMovement.clientId, { onDelete: 'cascade' }),
     giftPointId: uuid('gift_point_id')
       .notNull()
       .references(() => giftPoint.id, { onDelete: 'cascade' }),

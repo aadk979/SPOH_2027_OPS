@@ -38,6 +38,7 @@ export const GIFT_MOVEMENT_KINDS = [
   'correct',
   'transfer_in',
   'transfer_out',
+  'undo',
 ] as const;
 export type GiftMovementKind = (typeof GIFT_MOVEMENT_KINDS)[number];
 

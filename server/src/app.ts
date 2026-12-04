@@ -25,6 +25,8 @@ import { deploymentRoutes } from './modules/deployment/deployment.routes.js';
 import { dutyRoutes } from './modules/duty/duty.routes.js';
 import { notificationRoutes } from './modules/notifications/notifications.routes.js';
 import { breakRoutes } from './modules/breaks/breaks.routes.js';
+import { giftsRoutes } from './modules/gifts/gifts.routes.js';
+import { dashboardRoutes } from './modules/dashboard/dashboard.routes.js';
 
 /**
  * Builds the Fastify app without starting it, so tests can call app.inject().
@@ -66,6 +68,8 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       await api.register(dutyRoutes, { deps });
       await api.register(notificationRoutes, { deps });
       await api.register(breakRoutes, { deps });
+      await api.register(giftsRoutes, { deps });
+      await api.register(dashboardRoutes, { deps });
     },
     { prefix: '/api' },
   );
