@@ -1,5 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
-import type { CounsellingCourse, FootfallSummary, FootfallVariant } from '@spoh/shared';
+import type {
+  CreateCountsResponse,
+  CounsellingCourse,
+  FootfallSummary,
+  FootfallVariant,
+} from '@spoh/shared';
 import { api } from '../../lib/api';
 import { getDeviceId } from './device';
 import { TapQueue } from './tapQueue';
@@ -24,7 +29,7 @@ const ATTEMPT_TIMEOUT_MS = 8_000;
 
 export const footfallQueue = new TapQueue<FootfallPayload>({
   send: (payload) =>
-    api('/footfall', {
+    api<CreateCountsResponse>('/footfall', {
       method: 'POST',
       body: JSON.stringify(payload),
       signal: AbortSignal.timeout(ATTEMPT_TIMEOUT_MS),

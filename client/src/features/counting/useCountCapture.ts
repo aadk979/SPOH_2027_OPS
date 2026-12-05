@@ -48,8 +48,14 @@ export function useCountCapture<P, S>(options: CaptureOptions<P, S>): Capture<P>
   latest.current = { summaryKey, apply };
 
   useEffect(() => {
-    const off = queue.onSaved(async ({ job }) => {
+    const off = queue.onSaved(async ({ job, alreadySaved }) => {
       const key = latest.current.summaryKey(job.stationId);
+      if (alreadySaved) {
+        // A lost response can leave the tap in both the server summary and the queue.
+        // Re-read the total after confirmation so applying the tap twice can't inflate it.
+        void queryClient.invalidateQueries({ queryKey: key });
+        return;
+      }
       // Drop any in-flight poll that started before this save, then add the tap.
       await queryClient.cancelQueries({ queryKey: key });
       queryClient.setQueryData<S>(key, (old) =>
@@ -77,6 +83,10 @@ export function useCountCapture<P, S>(options: CaptureOptions<P, S>): Capture<P>
     const key = summaryKey(stationId);
     undo(lastSaved.job.id)
       .then(async () => {
+        if (lastSaved.alreadySaved) {
+          void queryClient.invalidateQueries({ queryKey: key });
+          return;
+        }
         await queryClient.cancelQueries({ queryKey: key });
         queryClient.setQueryData<S>(key, (old) =>
           old === undefined ? old : apply(old, lastSaved.job.payload, -1),

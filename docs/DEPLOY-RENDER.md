@@ -23,6 +23,8 @@ from the People page.
 ## Email (Gmail now, swappable later)
 
 Email goes through Nodemailer (SMTP), so any provider works by changing settings only.
+Render blocks SMTP on ports 465 and 587 on Free web services. Use a paid web service for Gmail SMTP, or use the Resend HTTPS adapter if the CC approves that provider. [Render SMTP rules](https://render.com/articles/can-i-send-email-over-smtp-from-render)
+
 For Gmail:
 
 1. On the Gmail account: turn on 2-Step Verification, then create an **app password**
@@ -39,7 +41,7 @@ For Gmail:
    | `SMTP_PASS`      | the app password                    |
    | `EMAIL_FROM`     | `SPOH 2027 Ops <the Gmail address>` |
 
-3. **Save, rebuild and deploy**. The log shows `Email provider ready` with `provider: smtp`.
+3. **Save, rebuild and deploy**. The log shows `Email provider ready` with `provider: smtp`. Request a test sign-in code and confirm it arrives in the tester's iChat inbox. Verify a duty email link from the deployed service as well.
 
 Gmail allows about 500 emails a day. Duty emails are batched (one per person per
 2 minutes). To switch provider later (Brevo or SendGrid SMTP, or `resend` with
@@ -54,4 +56,4 @@ Every push to `main` deploys automatically.
 
 - The service sleeps after 15 minutes idle; the first visit after that takes ~1 minute.
 - The free database expires 30 days after it is created. Before the event, upgrade the
-  web service and database to paid plans (Starter + Basic) so neither sleeps nor expires.
+  web service and database to paid plans so the service stays running and the database remains available. Confirm point-in-time recovery and create a logical export before resetting counts. [Render backup and recovery](https://render.com/docs/postgresql-backups)

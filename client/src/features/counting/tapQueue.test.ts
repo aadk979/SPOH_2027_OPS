@@ -10,7 +10,7 @@ const job = (id: string, people = 1) => ({
   label: `tap ${id}`,
 });
 
-const networkDown = () => new ApiError(0, 'NETWORK', 'No connection. Retrying…');
+const networkDown = () => new ApiError(0, 'NETWORK', 'No connection. Retryingâ€¦');
 
 describe('TapQueue', () => {
   beforeEach(() => {
@@ -21,7 +21,7 @@ describe('TapQueue', () => {
   });
 
   it('sends a tap, reports it saved, and offers it for undo', async () => {
-    const send = vi.fn().mockResolvedValue(undefined);
+    const send = vi.fn().mockResolvedValue({ saved: 1 });
     const queue = new TapQueue({ send });
     const saved = vi.fn();
     queue.onSaved(saved);
@@ -39,7 +39,7 @@ describe('TapQueue', () => {
       .fn()
       .mockRejectedValueOnce(networkDown())
       .mockRejectedValueOnce(new ApiError(503, 'HTTP_ERROR', 'down'))
-      .mockResolvedValueOnce(undefined);
+      .mockResolvedValueOnce({ saved: 1 });
     const queue = new TapQueue({ send });
     queue.add(job('a'));
     await vi.advanceTimersByTimeAsync(0);
@@ -80,7 +80,7 @@ describe('TapQueue', () => {
   });
 
   it('keeps a job in the queue until saved-listeners finish (no dip in the count)', async () => {
-    const queue = new TapQueue({ send: vi.fn().mockResolvedValue(undefined) });
+    const queue = new TapQueue({ send: vi.fn().mockResolvedValue({ saved: 1 }) });
     let jobsDuringListener = -1;
     queue.onSaved(async () => {
       jobsDuringListener = queue.getSnapshot().jobs.length;
@@ -91,9 +91,20 @@ describe('TapQueue', () => {
     expect(queue.getSnapshot().jobs).toHaveLength(0);
   });
 
+  it('keeps the first undo deadline if a retry confirms a previously saved tap', async () => {
+    let now = 1_000;
+    const send = vi.fn().mockRejectedValueOnce(networkDown()).mockResolvedValueOnce({ saved: 0 });
+    const queue = new TapQueue({ send, now: () => now, retryDelayMs: () => 500 });
+    queue.add(job('a'));
+    await vi.advanceTimersByTimeAsync(0);
+    now = 1_500;
+    await vi.advanceTimersByTimeAsync(500);
+    expect(queue.getSnapshot().lastSaved?.sentAt).toBe(1_000);
+  });
+
   it('uses the time the successful attempt was sent to start the undo countdown', async () => {
     let now = 1_000;
-    const send = vi.fn().mockRejectedValueOnce(networkDown()).mockResolvedValueOnce(undefined);
+    const send = vi.fn().mockRejectedValueOnce(networkDown()).mockResolvedValueOnce({ saved: 1 });
     const queue = new TapQueue({ send, now: () => now, retryDelayMs: () => 500 });
     queue.add(job('a'));
     await vi.advanceTimersByTimeAsync(0);

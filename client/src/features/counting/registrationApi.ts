@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import type { RegCategory, RegistrationSummary } from '@spoh/shared';
+import type { CreateCountsResponse, RegCategory, RegistrationSummary } from '@spoh/shared';
 import { api } from '../../lib/api';
 import { getDeviceId } from './device';
 import { TapQueue } from './tapQueue';
@@ -22,7 +22,7 @@ const ATTEMPT_TIMEOUT_MS = 8_000;
 /** One queue per browser tab, so pending taps keep retrying while the user changes screen. */
 export const registrationQueue = new TapQueue<RegistrationPayload>({
   send: (payload) =>
-    api('/registrations', {
+    api<CreateCountsResponse>('/registrations', {
       method: 'POST',
       body: JSON.stringify(payload),
       signal: AbortSignal.timeout(ATTEMPT_TIMEOUT_MS),

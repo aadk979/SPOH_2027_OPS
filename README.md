@@ -25,7 +25,9 @@ cp server/.env.example server/.env
 npm run dev                      # 3. API on :3000, client on :5173
 ```
 
-Open http://localhost:5173. The server runs migrations and seeds the SPOH 2027 defaults on start.
+Set `BOOTSTRAP_CC_EMAIL` in `server/.env` before first sign-in. Open http://localhost:5173 and read the sign-in code from the API terminal when using the console email adapter. The server runs migrations and seeds the SPOH 2027 defaults on start.
+
+See the [trial setup guide](docs/TRIAL-SETUP.md) and [one-page contingency guide](docs/CONTINGENCY.md).
 
 ## Everyday commands
 

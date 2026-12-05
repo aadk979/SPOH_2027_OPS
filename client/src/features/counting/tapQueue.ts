@@ -1,3 +1,4 @@
+import type { CreateCountsResponse } from '@spoh/shared';
 import { ApiError } from '../../lib/api';
 
 /**
@@ -30,6 +31,7 @@ export interface TapJob<P> {
 export interface SavedTap<P> {
   job: TapJob<P>;
   sentAt: number;
+  alreadySaved: boolean;
 }
 
 export interface QueueSnapshot<P> {
@@ -38,7 +40,7 @@ export interface QueueSnapshot<P> {
 }
 
 export interface TapQueueOptions<P> {
-  send: (payload: P) => Promise<unknown>;
+  send: (payload: P) => Promise<CreateCountsResponse>;
   now?: () => number;
   retryDelayMs?: (attempt: number) => number;
 }
@@ -123,8 +125,9 @@ export class TapQueue<P> {
     const attempts = job.attempts + 1;
     this.patch(id, { state: 'sending', attempts });
     const sentAt = this.now();
+    let response: CreateCountsResponse;
     try {
-      await this.options.send(job.payload);
+      response = await this.options.send(job.payload);
     } catch (err) {
       if (!this.find(id)) return; // cancelled meanwhile
       if (isRetryable(err)) {
@@ -139,7 +142,12 @@ export class TapQueue<P> {
       return;
     }
     // Saved. Even if the user cancelled while it was in flight, the server has it: say so.
-    const saved: SavedTap<P> = { job: { ...job, attempts }, sentAt };
+    const saved: SavedTap<P> = {
+      job: { ...job, attempts },
+      // If this was already saved, the server's undo window began on a prior attempt.
+      sentAt: response.saved === 0 ? job.createdAt : sentAt,
+      alreadySaved: response.saved === 0,
+    };
     await Promise.all([...this.savedListeners].map((l) => l(saved)));
     this.update({ jobs: this.snapshot.jobs.filter((j) => j.id !== id), lastSaved: saved });
   }

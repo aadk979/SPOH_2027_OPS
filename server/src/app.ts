@@ -53,6 +53,10 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
 
   await app.register(
     async (api) => {
+      // API responses can contain session codes, roster data or contact information.
+      api.addHook('onRequest', async (_request, reply) => {
+        reply.header('Cache-Control', 'no-store');
+      });
       await api.register(authPlugin, { deps });
       await api.register(healthRoutes, { deps });
       await api.register(authRoutes, { deps });
